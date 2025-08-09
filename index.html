@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tricky Maze Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #e6e6e6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .game-container {
+            position: relative;
+            width: 90vw;
+            max-width: 1200px;
+            height: 90vh;
+            background-color: #0f0f1a;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+        }
+
+        .ui-panel {
+            width: 280px;
+            padding: 20px;
+            background: rgba(20, 20, 40, 0.8);
+            border-right: 2px solid #3a3a60;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .game-area {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            color: #4cc9f0;
+            text-shadow: 0 0 10px rgba(76, 201, 240, 0.5);
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            font-size: 14px;
+            color: #a8dadc;
+        }
+
+        .stats {
+            background: rgba(30, 30, 60, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #4cc9f0;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .stat-label {
+            color: #a8dadc;
+        }
+
+        .stat-value {
+            color: #4cc9f0;
+            font-weight: bold;
+        }
+
+        .controls {
+            background: rgba(30, 30, 60, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #f77f00;
+        }
+
+        .controls h3 {
+            color: #f77f00;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .controls-list {
+            list-style: none;
+            font-size: 13px;
+            color: #d9d9d9;
+        }
+
+        .controls-list li {
+            margin-bottom: 5px;
+            display: flex;
+        }
+
+        .key {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 8px;
+            min-width: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .power-ups {
+            background: rgba(30, 30, 60, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #fcbf49;
+        }
+
+        .power-ups h3 {
+            color: #fcbf49;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .power-up-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .power-up-item {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .power-up-icon {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            border-radius: 3px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #4cc9f0, #4361ee);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(to right, #4361ee, #4cc9f0);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 201, 240, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e6e6e6;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(to right, #f77f00, #d62828);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(to right, #d62828, #f77f00);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(214, 40, 40, 0.4);
+        }
+
+        .maze-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .maze {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #1a1a2e;
+            border: 3px solid #3a3a60;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .cell {
+            float: left;
+            position: relative;
+        }
+
+        .wall {
+            position: absolute;
+            background-color: #3a3a60;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-wall {
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+        }
+
+        .right-wall {
+            top: 0;
+            right: 0;
+            width: 2px;
+            height: 100%;
+        }
+
+        .bottom-wall {
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+        }
+
+        .left-wall {
+            top: 0;
+            left: 0;
+            width: 2px;
+            height: 100%;
+        }
+
+        .path {
+            background-color: #1a1a2e;
+        }
+
+        .player {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff, #4cc9f0);
+            box-shadow: 0 0 15px rgba(76, 201, 240, 0.7);
+            z-index: 10;
+            transition: all 0.1s linear;
+        }
+
+        .goal {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, #fff, #f77f00);
+            box-shadow: 0 0 15px rgba(247, 127, 0, 0.7);
+            border-radius: 50%;
+            z-index: 5;
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        .power-up {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 8;
+            animation: float 2s infinite alternate;
+        }
+
+        .trap {
+            position: absolute;
+            background-color: transparent;
+            border-radius: 50%;
+            z-index: 7;
+            opacity: 0.7;
+        }
+
+        .teleporter {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 7;
+            opacity: 0.8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 5px black;
+        }
+
+        .minimap {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 120px;
+            height: 120px;
+            background: rgba(15, 15, 26, 0.8);
+            border: 2px solid #4cc9f0;
+            border-radius: 10px;
+            padding: 5px;
+            z-index: 100;
+        }
+
+        .minimap-title {
+            text-align: center;
+            font-size: 12px;
+            margin-bottom: 5px;
+            color: #4cc9f0;
+        }
+
+        .minimap-content {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .minimap-player {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background-color: #4cc9f0;
+            border-radius: 50%;
+        }
+
+        .minimap-goal {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background-color: #f77f00;
+            border-radius: 50%;
+        }
+
+        .minimap-power-up {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: #fcbf49;
+            border-radius: 50%;
+        }
+
+        .minimap-trap {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: #d62828;
+            border-radius: 50%;
+        }
+
+        .minimap-teleporter {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background-color: #9d4edd;
+            border-radius: 50%;
+        }
+
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .game-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .overlay-content {
+            background: rgba(30, 30, 60, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            border: 2px solid #4cc9f0;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .overlay-content h2 {
+            color: #4cc9f0;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+
+        .overlay-content p {
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .level-complete h2 {
+            color: #fcbf49;
+        }
+
+        .game-over h2 {
+            color: #d62828;
+        }
+
+        .congratulations h2 {
+            color: #4cc9f0;
+        }
+
+        .instructions {
+            background: rgba(30, 30, 60, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #9d4edd;
+        }
+
+        .instructions h3 {
+            color: #9d4edd;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .instructions p {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .timer {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(15, 15, 26, 0.8);
+            color: #4cc9f0;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 1px solid #4cc9f0;
+            z-index: 100;
+        }
+
+        .hint {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 15, 26, 0.8);
+            color: #fcbf49;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            text-align: center;
+            max-width: 80%;
+            border: 1px solid #fcbf49;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .hint.visible {
+            opacity: 1;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 15px rgba(247, 127, 0, 0.7);
+            }
+            100% {
+                transform: scale(1.1);
+                box-shadow: 0 0 25px rgba(247, 127, 0, 0.9);
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% {transform: translateX(0);}
+            10%, 30%, 50%, 70%, 90% {transform: translateX(-5px);}
+            20%, 40%, 60%, 80% {transform: translateX(5px);}
+        }
+
+        .fade {
+            animation: fade 0.5s ease-in-out;
+        }
+
+        @keyframes fade {
+            0% {opacity: 0;}
+            100% {opacity: 1;}
+        }
+
+        .glow {
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            0% {box-shadow: 0 0 5px rgba(76, 201, 240, 0.5);}
+            100% {box-shadow: 0 0 20px rgba(76, 201, 240, 0.8);}
+        }
+
+        .inverted {
+            filter: invert(1) hue-rotate(180deg);
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0.7;
+            z-index: 50;
+        }
+
+        .level-indicator {
+            position: absolute;
+            top: 15px;
+            left: 140px;
+            background: rgba(15, 15, 26, 0.8);
+            color: #fcbf49;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 1px solid #fcbf49;
+            z-index: 100;
+        }
+
+        .difficulty-indicator {
+            position: absolute;
+            top: 60px;
+            left: 15px;
+            background: rgba(15, 15, 26, 0.8);
+            color: #f77f00;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 1px solid #f77f00;
+            z-index: 100;
+        }
+
+        .power-up-active {
+            animation: pulse 1s infinite alternate;
+        }
+
+        .obstacle {
+            position: absolute;
+            background-color: #8338ec;
+            border-radius: 50%;
+            z-index: 6;
+        }
+
+        .moving-obstacle {
+            position: absolute;
+            background: linear-gradient(45deg, #8338ec, #3a86ff);
+            border-radius: 50%;
+            z-index: 6;
+            animation: moveObstacle 3s infinite alternate linear;
+        }
+
+        @keyframes moveObstacle {
+            0% {transform: translate(0, 0);}
+            25% {transform: translate(20px, 20px);}
+            50% {transform: translate(0, 40px);}
+            75% {transform: translate(-20px, 20px);}
+            100% {transform: translate(0, 0);}
+        }
+
+        .maze-theme-dark {
+            background-color: #1a1a2e;
+        }
+
+        .maze-theme-light {
+            background-color: #f8f9fa;
+        }
+
+        .maze-theme-light .wall {
+            background-color: #333;
+        }
+
+        .maze-theme-light .path {
+            background-color: #f8f9fa;
+        }
+
+        .maze-theme-light .player {
+            background: radial-gradient(circle at 30% 30%, #333, #000);
+        }
+
+        .maze-theme-light .goal {
+            background: radial-gradient(circle at 30% 30%, #333, #f77f00);
+        }
+
+        .maze-theme-cyber {
+            background-color: #000;
+            background-image: radial-gradient(#222 1px, transparent 1px);
+            background-size: 10px 10px;
+        }
+
+        .maze-theme-cyber .wall {
+            background-color: #0f0;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        .maze-theme-cyber .path {
+            background-color: transparent;
+        }
+
+        .maze-theme-cyber .player {
+            background: radial-gradient(circle at 30% 30%, #fff, #0f0);
+            box-shadow: 0 0 15px #0f0;
+        }
+
+        .maze-theme-cyber .goal {
+            background: radial-gradient(circle at 30% 30%, #fff, #f0f);
+            box-shadow: 0 0 15px #f0f;
+        }
+
+        .theme-selector {
+            margin-top: 10px;
+        }
+
+        .theme-selector label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #a8dadc;
+        }
+
+        .theme-selector select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #4cc9f0;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e6e6e6;
+            font-size: 13px;
+        }
+
+        .settings {
+            background: rgba(30, 30, 60, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #9d4edd;
+        }
+
+        .settings h3 {
+            color: #9d4edd;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .settings-row label {
+            color: #a8dadc;
+            flex: 1;
+        }
+
+        .settings-row input {
+            flex: 1;
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid #4cc9f0;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e6e6e6;
+            text-align: center;
+        }
+
+        .achievements {
+            background: rgba(30, 30, 60, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #48cae4;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .achievements h3 {
+            color: #48cae4;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .achievement-item {
+            font-size: 13px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .achievement-icon {
+            width: 14px;
+            height: 14px;
+            background-color: #48cae4;
+            border-radius: 50%;
+            margin-right: 8px;
+            display: inline-block;
+        }
+
+        .achievement-earned {
+            color: #48cae4;
+        }
+
+        .achievement-pending {
+            color: #888;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .game-container {
+                width: 95vw;
+                height: 95vh;
+                flex-direction: column;
+            }
+
+            .ui-panel {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 2px solid #3a3a60;
+            }
+
+            .minimap {
+                width: 80px;
+                height: 80px;
+                top: 70px;
+                right: 15px;
+            }
+
+            .timer {
+                top: 70px;
+                left: 15px;
+                font-size: 12px;
+            }
+
+            .level-indicator {
+                top: 70px;
+                left: 105px;
+                font-size: 12px;
+            }
+
+            .difficulty-indicator {
+                top: 105px;
+                left: 15px;
+                font-size: 12px;
+            }
+
+            .hint {
+                font-size: 12px;
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="ui-panel">
+            <div class="logo">
+                <h1>Tricky Maze Challenge</h1>
+                <p>Can you conquer all 10 levels?</p>
+            </div>
+
+            <div class="stats">
+                <div class="stat-row">
+                    <span class="stat-label">Level:</span>
+                    <span id="level" class="stat-value">1</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Moves:</span>
+                    <span id="moves" class="stat-value">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Time:</span>
+                    <span id="time" class="stat-value">00:00</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Lives:</span>
+                    <span id="lives" class="stat-value">3</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Score:</span>
+                    <span id="score" class="stat-value">0</span>
+                </div>
+            </div>
+
+            <div class="power-ups">
+                <h3>Power-Ups Collected</h3>
+                <div class="power-up-list">
+                    <div class="power-up-item">
+                        <div class="power-up-icon" style="background-color: #fcbf49;"></div>
+                        <span>Speed Boost: <span id="speed-boosts">0</span></span>
+                    </div>
+                    <div class="power-up-item">
+                        <div class="power-up-icon" style="background-color: #48cae4;"></div>
+                        <span>Extra Life: <span id="extra-lives">0</span></span>
+                    </div>
+                    <div class="power-up-item">
+                        <div class="power-up-icon" style="background-color: #9d4edd;"></div>
+                        <span>Teleport: <span id="teleports">0</span></span>
+                    </div>
+                    <div class="power-up-item">
+                        <div class="power-up-icon" style="background-color: #f77f00;"></div>
+                        <span>Time Freeze: <span id="time-freezes">0</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings">
+                <h3>Game Settings</h3>
+                <div class="settings-row">
+                    <label for="maze-size">Maze Size:</label>
+                    <input type="range" id="maze-size" min="5" max="20" value="10">
+                    <span id="maze-size-value">10x10</span>
+                </div>
+                <div class="settings-row">
+                    <label for="difficulty">Difficulty:</label>
+                    <select id="difficulty">
+                        <option value="easy">Easy</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                        <option value="extreme">Extreme</option>
+                    </select>
+                </div>
+                <div class="theme-selector">
+                    <label for="theme">Theme:</label>
+                    <select id="theme">
+                        <option value="dark" selected>Dark</option>
+                        <option value="light">Light</option>
+                        <option value="cyber">Cyber</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="achievements">
+                <h3>Achievements</h3>
+                <div id="achievements-list">
+                    <div class="achievement-item achievement-pending">
+                        <span class="achievement-icon"></span>
+                        <span>Complete Level 1</span>
+                    </div>
+                    <div class="achievement-item achievement-pending">
+                        <span class="achievement-icon"></span>
+                        <span>Collect 5 Power-Ups</span>
+                    </div>
+                    <div class="achievement-item achievement-pending">
+                        <span class="achievement-icon"></span>
+                        <span>Finish with 3 Lives</span>
+                    </div>
+                    <div class="achievement-item achievement-pending">
+                        <span class="achievement-icon"></span>
+                        <span>Complete Level 5</span>
+                    </div>
+                    <div class="achievement-item achievement-pending">
+                        <span class="achievement-icon"></span>
+                        <span>Beat the Clock (under 1 min)</span>
+                    </div>
+                    <div class="achievement-item achievement-pending">
+                        <span class="achievement-icon"></span>
+                        <span>Complete Level 10</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button id="start-btn" class="btn-primary">Start Game</button>
+                <button id="restart-btn" class="btn-secondary">Restart Level</button>
+                <button id="next-btn" class="btn-secondary" disabled>Next Level</button>
+                <button id="pause-btn" class="btn-secondary">Pause</button>
+                <button id="hint-btn" class="btn-secondary">Get Hint</button>
+            </div>
+
+            <div class="instructions">
+                <h3>How to Play</h3>
+                <p>Reach the orange goal to complete each level. Avoid traps and collect power-ups to help you progress.</p>
+            </div>
+
+            <div class="controls">
+                <h3>Controls</h3>
+                <ul class="controls-list">
+                    <li><span class="key">W</span> or <span class="key">↑</span> - Move Up</li>
+                    <li><span class="key">A</span> or <span class="key">←</span> - Move Left</li>
+                    <li><span class="key">S</span> or <span class="key">↓</span> - Move Down</li>
+                    <li><span class="key">D</span> or <span class="key">→</span> - Move Right</li>
+                    <li><span class="key">T</span> - Use Teleport Power-Up</li>
+                    <li><span class="key">F</span> - Use Time Freeze</li>
+                    <li><span class="key">P</span> - Pause Game</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div id="maze-container" class="maze-container">
+                <div id="maze" class="maze"></div>
+            </div>
+
+            <div class="timer" id="timer">00:00</div>
+            <div class="level-indicator" id="level-indicator">Level: 1</div>
+            <div class="difficulty-indicator" id="difficulty-indicator">Difficulty: Medium</div>
+            <div class="minimap">
+                <div class="minimap-title">Minimap</div>
+                <div id="minimap-content" class="minimap-content"></div>
+            </div>
+            <div class="hint" id="hint">Use arrow keys or WASD to move!</div>
+
+            <div id="game-overlay" class="game-overlay">
+                <div class="overlay-content">
+                    <h2 id="overlay-title">Game Started!</h2>
+                    <p id="overlay-message">Reach the orange goal to complete the level.</p>
+                    <button id="overlay-btn" class="btn-primary">Start</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state management
+        const gameState = {
+            // Game status
+            isPlaying: false,
+            isPaused: false,
+            isGameOver: false,
+            isLevelComplete: false,
+            currentLevel: 1,
+            totalLevels: 10,
+            
+            // Player stats
+            moves: 0,
+            time: 0,
+            lives: 3,
+            score: 0,
+            
+            // Power-ups
+            powerUps: {
+                speedBoost: 0,
+                extraLife: 0,
+                teleport: 0,
+                timeFreeze: 0
+            },
+            
+            // Game settings
+            settings: {
+                mazeSize: 10,
+                difficulty: 'medium',
+                theme: 'dark'
+            },
+            
+            // Level configurations
+            levels: [],
+            
+            // Game elements
+            player: null,
+            goal: null,
+            maze: null,
+            cells: [],
+            walls: [],
+            powerUpElements: [],
+            trapElements: [],
+            teleporterElements: [],
+            obstacleElements: [],
+            
+            // Timers
+            gameTimer: null,
+            movementSpeed: 200, // ms between moves
+            lastMoveTime: 0,
+            
+            // Achievements
+            achievements: [
+                { id: 'level1', name: 'Complete Level 1', earned: false },
+                { id: 'fivePowerUps', name: 'Collect 5 Power-Ups', earned: false, condition: 5 },
+                { id: 'threeLives', name: 'Finish with 3 Lives', earned: false },
+                { id: 'level5', name: 'Complete Level 5', earned: false },
+                { id: 'beatClock', name: 'Beat the Clock (under 1 min)', earned: false },
+                { id: 'level10', name: 'Complete Level 10', earned: false }
+            ],
+            
+            // Hints
+            hints: [
+                "Use WASD or arrow keys to move through the maze.",
+                "Look for power-ups to help you progress through tricky levels.",
+                "Some walls are illusions - try moving through them in later levels!",
+                "Traps will cost you a life. Avoid them or use power-ups to bypass.",
+                "Teleporters can instantly move you to another location in the maze.",
+                "Time freezes can help you navigate through moving obstacles.",
+                "Your minimap shows your position and important elements in the maze.",
+                "In cyber mode, the maze has a different visual style but same mechanics.",
+                "Higher difficulties have more complex mazes and challenging obstacles.",
+                "Check your achievements to see what goals you can work toward."
+            ],
+            currentHintIndex: 0,
+            
+            // Confetti for celebration
+            confetti: [],
+            
+            // Input state for smooth movement
+            keys: {
+                w: false,
+                a: false,
+                s: false,
+                d: false,
+                arrowUp: false,
+                arrowLeft: false,
+                arrowDown: false,
+                arrowRight: false
+            }
+        };
+
+        // DOM Elements
+        const dom = {
+            // UI Panel Stats
+            level: document.getElementById('level'),
+            moves: document.getElementById('moves'),
+            time: document.getElementById('time'),
+            lives: document.getElementById('lives'),
+            score: document.getElementById('score'),
+            
+            // Power-Up Counters
+            speedBoosts: document.getElementById('speed-boosts'),
+            extraLives: document.getElementById('extra-lives'),
+            teleports: document.getElementById('teleports'),
+            timeFreezes: document.getElementById('time-freezes'),
+            
+            // Game Settings
+            mazeSize: document.getElementById('maze-size'),
+            mazeSizeValue: document.getElementById('maze-size-value'),
+            difficulty: document.getElementById('difficulty'),
+            theme: document.getElementById('theme'),
+            
+            // Buttons
+            startBtn: document.getElementById('start-btn'),
+            restartBtn: document.getElementById('restart-btn'),
+            nextBtn: document.getElementById('next-btn'),
+            pauseBtn: document.getElementById('pause-btn'),
+            hintBtn: document.getElementById('hint-btn'),
+            
+            // Game Area
+            mazeContainer: document.getElementById('maze-container'),
+            maze: document.getElementById('maze'),
+            timer: document.getElementById('timer'),
+            levelIndicator: document.getElementById('level-indicator'),
+            difficultyIndicator: document.getElementById('difficulty-indicator'),
+            minimapContent: document.getElementById('minimap-content'),
+            hint: document.getElementById('hint'),
+            
+            // Overlay
+            gameOverlay: document.getElementById('game-overlay'),
+            overlayTitle: document.getElementById('overlay-title'),
+            overlayMessage: document.getElementById('overlay-message'),
+            overlayBtn: document.getElementById('overlay-btn')
+        };
+
+        // Utility Functions
+        function create2DArray(rows, cols, defaultValue = 0) {
+            return Array(rows).fill().map(() => Array(cols).fill(defaultValue));
+        }
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateStat(element, value) {
+            element.textContent = value;
+            element.parentElement.classList.add('fade');
+            setTimeout(() => {
+                element.parentElement.classList.remove('fade');
+            }, 500);
+        }
+
+        function showHint(message) {
+            dom.hint.textContent = message;
+            dom.hint.classList.add('visible');
+            setTimeout(() => {
+                dom.hint.classList.remove('visible');
+            }, 5000);
+        }
+
+        function createConfetti() {
+            const colors = ['#f77f00', '#fcbf49', '#eae2b7', '#48cae4', '#00b4d8', '#0077b6'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.top = `${Math.random() * 100}%`;
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                confetti.style.width = `${Math.random() * 10 + 5}px`;
+                confetti.style.height = `${Math.random() * 10 + 5}px`;
+                confetti.style.opacity = Math.random();
+                document.querySelector('.game-area').appendChild(confetti);
+                gameState.confetti.push(confetti);
+            }
+        }
+
+        function animateConfetti() {
+            gameState.confetti.forEach((confetti, index) => {
+                const delay = Math.random() * 5;
+                const duration = Math.random() * 3 + 2;
+                
+                confetti.style.transition = `all ${duration}s ease-out ${delay}s`;
+                confetti.style.transform = `translate(${Math.random() * 100 - 50}vw, ${Math.random() * 100 + 100}vh) rotate(${Math.random() * 360}deg)`;
+                confetti.style.opacity = '0';
+                
+                setTimeout(() => {
+                    if (confetti.parentNode) {
+                        confetti.parentNode.removeChild(confetti);
+                    }
+                }, (duration + delay) * 1000);
+            });
+            
+            gameState.confetti = [];
+        }
+
+        // Maze Generation Algorithm (Recursive Backtracking)
+        class MazeGenerator {
+            constructor(width, height) {
+                this.width = width;
+                this.height = height;
+                this.grid = create2DArray(height, width, {
+                    visited: false,
+                    walls: { top: true, right: true, bottom: true, left: true }
+                });
+                
+                // Initialize grid with objects
+                for (let y = 0; y < height; y++) {
+                    for (let x = 0; x < width; x++) {
+                        this.grid[y][x] = {
+                            visited: false,
+                            walls: { top: true, right: true, bottom: true, left: true },
+                            row: y,
+                            col: x
+                        };
+                    }
+                }
+            }
+            
+            generate() {
+                // Start at top-left corner
+                this.generateMaze(0, 0);
+                
+                // Create entrance and exit
+                this.grid[0][0].walls.left = false; // Entrance
+                this.grid[this.height-1][this.width-1].walls.right = false; // Exit
+                
+                return this.grid;
+            }
+            
+            generateMaze(x, y) {
+                this.grid[y][x].visited = true;
+                
+                // Define the four possible directions: [dx, dy]
+                const directions = [
+                    [0, -1], // Up
+                    [1, 0],  // Right
+                    [0, 1],  // Down
+                    [-1, 0]  // Left
+                ];
+                
+                // Shuffle directions for randomness
+                shuffleArray(directions);
+                
+                for (const [dx, dy] of directions) {
+                    const nx = x + dx;
+                    const ny = y + dy;
+                    
+                    // Check if the new cell is within bounds and not visited
+                    if (nx >= 0 && nx < this.width && ny >= 0 && ny < this.height && !this.grid[ny][nx].visited) {
+                        // Remove walls between current cell and new cell
+                        if (dx === 1) { // Moving right
+                            this.grid[y][x].walls.right = false;
+                            this.grid[ny][nx].walls.left = false;
+                        } else if (dx === -1) { // Moving left
+                            this.grid[y][x].walls.left = false;
+                            this.grid[ny][nx].walls.right = false;
+                        } else if (dy === 1) { // Moving down
+                            this.grid[y][x].walls.bottom = false;
+                            this.grid[ny][nx].walls.top = false;
+                        } else if (dy === -1) { // Moving up
+                            this.grid[y][x].walls.top = false;
+                            this.grid[ny][nx].walls.bottom = false;
+                        }
+                        
+                        // Recursively visit the new cell
+                        this.generateMaze(nx, ny);
+                    }
+                }
+            }
+            
+            // Add complexity to the maze based on difficulty
+            addComplexity(difficulty) {
+                let wallRemovals;
+                
+                switch (difficulty) {
+                    case 'easy':
+                        wallRemovals = Math.floor(this.width * this.height * 0.1);
+                        break;
+                    case 'medium':
+                        wallRemovals = Math.floor(this.width * this.height * 0.2);
+                        break;
+                    case 'hard':
+                        wallRemovals = Math.floor(this.width * this.height * 0.35);
+                        break;
+                    case 'extreme':
+                        wallRemovals = Math.floor(this.width * this.height * 0.5);
+                        break;
+                    default:
+                        wallRemovals = Math.floor(this.width * this.height * 0.2);
+                }
+                
+                // Randomly remove walls to create more paths
+                for (let i = 0; i < wallRemovals; i++) {
+                    const y = getRandomInt(0, this.height - 1);
+                    const x = getRandomInt(0, this.width - 1);
+                    
+                    // Choose a random wall to remove
+                    const walls = ['top', 'right', 'bottom', 'left'];
+                    const wall = walls[getRandomInt(0, 3)];
+                    
+                    // Don't remove boundary walls
+                    if ((y === 0 && wall === 'top') ||
+                        (x === this.width - 1 && wall === 'right') ||
+                        (y === this.height - 1 && wall === 'bottom') ||
+                        (x === 0 && wall === 'left')) {
+                        continue;
+                    }
+                    
+                    this.grid[y][x].walls[wall] = false;
+                    
+                    // Remove the adjacent cell's wall if it exists
+                    if (wall === 'top' && y > 0) {
+                        this.grid[y-1][x].walls.bottom = false;
+                    } else if (wall === 'right' && x < this.width - 1) {
+                        this.grid[y][x+1].walls.left = false;
+                    } else if (wall === 'bottom' && y < this.height - 1) {
+                        this.grid[y+1][x].walls.top = false;
+                    } else if (wall === 'left' && x > 0) {
+                        this.grid[y][x-1].walls.right = false;
+                    }
+                }
+            }
+            
+            // Create a mirrored maze for added complexity
+            createMirrorMaze() {
+                // This creates a maze where some walls are illusions
+                // The player can pass through them under certain conditions
+                for (let y = 0; y < this.height; y++) {
+                    for (let x = 0; x < this.width; x++) {
+                        // Randomly make some walls "phantom" walls
+                        if (getRandomInt(1, 100) <= 15) { // 15% chance
+                            const walls = Object.keys(this.grid[y][x].walls);
+                            const wall = walls[getRandomInt(0, walls.length - 1)];
+                            
+                            // Mark this wall as phantom (can be passed through)
+                            if (!this.grid[y][x].phantomWalls) {
+                                this.grid[y][x].phantomWalls = {};
+                            }
+                            this.grid[y][x].phantomWalls[wall] = true;
+                        }
+                    }
+                }
+            }
+            
+            // Create a maze with teleporters
+            createTeleporterMaze() {
+                const teleporters = [];
+                
+                // Add 2-4 pairs of teleporters depending on maze size
+                const pairs = Math.min(4, Math.floor(this.width * this.height / 20));
+                
+                for (let i = 0; i < pairs; i++) {
+                    // Find two random positions for teleporters
+                    let x1, y1, x2, y2;
+                    
+                    // Make sure positions are not too close to start or end
+                    do {
+                        x1 = getRandomInt(1, this.width - 2);
+                        y1 = getRandomInt(1, this.height - 2);
+                    } while (
+                        (x1 < 3 && y1 < 3) || 
+                        (x1 > this.width - 4 && y1 > this.height - 4) ||
+                        (x1 === 0 && y1 === 0) || 
+                        (x1 === this.width - 1 && y1 === this.height - 1)
+                    );
+                    
+                    do {
+                        x2 = getRandomInt(1, this.width - 2);
+                        y2 = getRandomInt(1, this.height - 2);
+                    } while (
+                        (x2 < 3 && y2 < 3) || 
+                        (x2 > this.width - 4 && y2 > this.height - 4) ||
+                        (x2 === 0 && y2 === 0) || 
+                        (x2 === this.width - 1 && y2 === this.height - 1) ||
+                        (x1 === x2 && y1 === y2)  // Make sure they're not the same
+                    );
+                    
+                    teleporters.push(
+                        { x: x1, y: y1, targetX: x2, targetY: y2, id: i * 2 },
+                        { x: x2, y: y2, targetX: x1, targetY: y1, id: i * 2 + 1 }
+                    );
+                }
+                
+                return teleporters;
+            }
+            
+            // Create traps in the maze
+            createTraps() {
+                const traps = [];
+                const trapCount = Math.floor(this.width * this.height / 15); // ~6% of cells
+                
+                for (let i = 0; i < trapCount; i++) {
+                    let x, y;
+                    
+                    // Find a position that's not the start, goal, or another trap
+                    do {
+                        x = getRandomInt(1, this.width - 2);
+                        y = getRandomInt(1, this.height - 2);
+                    } while (
+                        (x === 0 && y === 0) || 
+                        (x === this.width - 1 && y === this.height - 1) ||
+                        traps.some(t => t.x === x && t.y === y)
+                    );
+                    
+                    traps.push({ x, y });
+                }
+                
+                return traps;
+            }
+            
+            // Create moving obstacles
+            createObstacles() {
+                const obstacles = [];
+                const obstacleCount = Math.floor(this.width * this.height / 25); // ~4% of cells
+                
+                for (let i = 0; i < obstacleCount; i++) {
+                    let x, y;
+                    
+                    // Find a position that's not the start, goal, trap, or another obstacle
+                    do {
+                        x = getRandomInt(1, this.width - 2);
+                        y = getRandomInt(1, this.height - 2);
+                    } while (
+                        (x === 0 && y === 0) || 
+                        (x === this.width - 1 && y === this.height - 1) ||
+                        obstacles.some(o => o.x === x && o.y === y)
+                    );
+                    
+                    // Random movement pattern
+                    const patterns = [
+                        { dx: 1, dy: 0 },  // Horizontal
+                        { dx: 0, dy: 1 },  // Vertical
+                        { dx: 1, dy: 1 },  // Diagonal
+                        { dx: -1, dy: 1 }  // Reverse diagonal
+                    ];
+                    
+                    const pattern = patterns[getRandomInt(0, patterns.length - 1)];
+                    
+                    obstacles.push({ 
+                        x, 
+                        y, 
+                        dx: pattern.dx, 
+                        dy: pattern.dy,
+                        speed: getRandomInt(1, 3) // Movement speed (1-3 cells per second)
+                    });
+                }
+                
+                return obstacles;
+            }
+            
+            // Create power-ups
+            createPowerUps() {
+                const powerUps = [];
+                const powerUpCount = Math.floor(this.width * this.height / 12); // ~8% of cells
+                
+                for (let i = 0; i < powerUpCount; i++) {
+                    let x, y;
+                    
+                    // Find a position that's not the start, goal, trap, obstacle, or another power-up
+                    do {
+                        x = getRandomInt(1, this.width - 2);
+                        y = getRandomInt(1, this.height - 2);
+                    } while (
+                        (x === 0 && y === 0) || 
+                        (x === this.width - 1 && y === this.height - 1) ||
+                        powerUps.some(p => p.x === x && p.y === y)
+                    );
+                    
+                    // Random power-up type
+                    const types = ['speedBoost', 'extraLife', 'teleport', 'timeFreeze'];
+                    const type = types[getRandomInt(0, types.length - 1)];
+                    
+                    powerUps.push({ x, y, type });
+                }
+                
+                return powerUps;
+            }
+        }
+
+        // Game Level Generator
+        function generateLevel(levelNum) {
+            // Base maze size increases with level number
+            const baseSize = Math.min(8 + Math.floor(levelNum / 2), 20);
+            const size = Math.max(baseSize, gameState.settings.mazeSize);
+            
+            // Create maze generator
+            const generator = new MazeGenerator(size, size);
+            let maze = generator.generate();
+            
+            // Add complexity based on difficulty and level
+            generator.addComplexity(gameState.settings.difficulty);
+            
+            // Special features for higher levels
+            if (levelNum >= 3) {
+                generator.createMirrorMaze();
+            }
+            
+            if (levelNum >= 5) {
+                // Add teleporters starting at level 5
+                const teleporters = generator.createTeleporterMaze();
+                // Store teleporters in the level data
+                if (!gameState.levels[levelNum-1]) gameState.levels[levelNum-1] = {};
+                gameState.levels[levelNum-1].teleporters = teleporters;
+            }
+            
+            if (levelNum >= 7) {
+                // Add traps starting at level 7
+                const traps = generator.createTraps();
+                if (!gameState.levels[levelNum-1]) gameState.levels[levelNum-1] = {};
+                gameState.levels[levelNum-1].traps = traps;
+            }
+            
+            if (levelNum >= 8) {
+                // Add moving obstacles starting at level 8
+                const obstacles = generator.createObstacles();
+                if (!gameState.levels[levelNum-1]) gameState.levels[levelNum-1] = {};
+                gameState.levels[levelNum-1].obstacles = obstacles;
+            }
+            
+            if (levelNum >= 4) {
+                // Add power-ups starting at level 4
+                const powerUps = generator.createPowerUps();
+                if (!gameState.levels[levelNum-1]) gameState.levels[levelNum-1] = {};
+                gameState.levels[levelNum-1].powerUps = powerUps;
+            }
+            
+            // Set level-specific time limits
+            let timeLimit;
+            switch (gameState.settings.difficulty) {
+                case 'easy':
+                    timeLimit = size * 20;
+                    break;
+                case 'medium':
+                    timeLimit = size * 15;
+                    break;
+                case 'hard':
+                    timeLimit = size * 10;
+                    break;
+                case 'extreme':
+                    timeLimit = size * 7;
+                    break;
+                default:
+                    timeLimit = size * 15;
+            }
+            
+            // Adjust time limit based on level number
+            timeLimit = Math.max(30, timeLimit - (levelNum - 1) * 5);
+            
+            // Create level configuration
+            const level = {
+                number: levelNum,
+                size: size,
+                maze: maze,
+                startTime: Date.now(),
+                timeLimit: timeLimit,
+                targetMoves: size * 3, // Target number of moves
+                playerStart: { x: 0, y: 0 },
+                goalPosition: { x: size - 1, y: size - 1 },
+                completed: false,
+                stars: 0 // 0-3 stars based on performance
+            };
+            
+            return level;
+        }
+
+        // Render the maze
+        function renderMaze(level) {
+            // Clear previous maze
+            dom.maze.innerHTML = '';
+            gameState.cells = [];
+            gameState.walls = [];
+            
+            // Set maze dimensions
+            const cellSize = Math.max(20, Math.min(
+                (dom.mazeContainer.clientWidth - 40) / level.size, 
+                (dom.mazeContainer.clientHeight - 40) / level.size
+            ));
+            
+            dom.maze.style.width = `${level.size * cellSize}px`;
+            dom.maze.style.height = `${level.size * cellSize}px`;
+            
+            // Create cells
+            for (let y = 0; y < level.size; y++) {
+                const row = [];
+                for (let x = 0; x < level.size; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell path';
+                    cell.style.width = `${cellSize}px`;
+                    cell.style.height = `${cellSize}px`;
+                    
+                    // Add walls
+                    const cellData = level.maze[y][x];
+                    const walls = [];
+                    
+                    if (cellData.walls.top) {
+                        const wall = document.createElement('div');
+                        wall.className = 'wall top-wall';
+                        wall.style.height = '2px';
+                        cell.appendChild(wall);
+                        walls.push(wall);
+                    }
+                    
+                    if (cellData.walls.right) {
+                        const wall = document.createElement('div');
+                        wall.className = 'wall right-wall';
+                        wall.style.width = '2px';
+                        cell.appendChild(wall);
+                        walls.push(wall);
+                    }
+                    
+                    if (cellData.walls.bottom) {
+                        const wall = document.createElement('div');
+                        wall.className = 'wall bottom-wall';
+                        wall.style.height = '2px';
+                        cell.appendChild(wall);
+                        walls.push(wall);
+                    }
+                    
+                    if (cellData.walls.left) {
+                        const wall = document.createElement('div');
+                        wall.className = 'wall left-wall';
+                        wall.style.width = '2px';
+                        cell.appendChild(wall);
+                        walls.push(wall);
+                    }
+                    
+                    // Add phantom walls (illusion walls that can be passed through)
+                    if (cellData.phantomWalls) {
+                        const phantomWalls = [];
+                        
+                        if (cellData.phantomWalls.top) {
+                            const wall = document.createElement('div');
+                            wall.className = 'wall top-wall';
+                            wall.style.height = '2px';
+                            wall.style.backgroundColor = 'rgba(255, 255, 255, 0.3)';
+                            wall.style.opacity = '0.5';
+                            cell.appendChild(wall);
+                            phantomWalls.push(wall);
+                        }
+                        
+                        if (cellData.phantomWalls.right) {
+                            const wall = document.createElement('div');
+                            wall.className = 'wall right-wall';
+                            wall.style.width = '2px';
+                            wall.style.backgroundColor = 'rgba(255, 255, 255, 0.3)';
+                            wall.style.opacity = '0.5';
+                            cell.appendChild(wall);
+                            phantomWalls.push(wall);
+                        }
+                        
+                        if (cellData.phantomWalls.bottom) {
+                            const wall = document.createElement('div');
+                            wall.className = 'wall bottom-wall';
+                            wall.style.height = '2px';
+                            wall.style.backgroundColor = 'rgba(255, 255, 255, 0.3)';
+                            wall.style.opacity = '0.5';
+                            cell.appendChild(wall);
+                            phantomWalls.push(wall);
+                        }
+                        
+                        if (cellData.phantomWalls.left) {
+                            const wall = document.createElement('div');
+                            wall.className = 'wall left-wall';
+                            wall.style.width = '2px';
+                            wall.style.backgroundColor = 'rgba(255, 255, 255, 0.3)';
+                            wall.style.opacity = '0.5';
+                            cell.appendChild(wall);
+                            phantomWalls.push(wall);
+                        }
+                        
+                        walls.push(...phantomWalls);
+                    }
+                    
+                    dom.maze.appendChild(cell);
+                    row.push(cell);
+                    gameState.walls.push(...walls);
+                }
+                gameState.cells.push(row);
+            }
+            
+            // Create player
+            gameState.player = document.createElement('div');
+            gameState.player.className = 'player';
+            gameState.player.style.width = `${cellSize * 0.6}px`;
+            gameState.player.style.height = `${cellSize * 0.6}px`;
+            gameState.player.style.border = `${cellSize * 0.05}px solid #fff`;
+            dom.maze.appendChild(gameState.player);
+            
+            // Position player
+            positionPlayer(level.playerStart.x, level.playerStart.y, level, cellSize);
+            
+            // Create goal
+            gameState.goal = document.createElement('div');
+            gameState.goal.className = 'goal';
+            gameState.goal.style.width = `${cellSize * 0.7}px`;
+            gameState.goal.style.height = `${cellSize * 0.7}px`;
+            dom.maze.appendChild(gameState.goal);
+            
+            // Position goal
+            const goalX = level.goalPosition.x * cellSize + cellSize * 0.15;
+            const goalY = level.goalPosition.y * cellSize + cellSize * 0.15;
+            gameState.goal.style.left = `${goalX}px`;
+            gameState.goal.style.top = `${goalY}px`;
+            
+            // Create power-ups if they exist for this level
+            if (level.number >= 4 && gameState.levels[level.number-1] && gameState.levels[level.number-1].powerUps) {
+                gameState.powerUpElements = [];
+                const powerUps = gameState.levels[level.number-1].powerUps;
+                
+                for (const powerUp of powerUps) {
+                    const powerUpEl = document.createElement('div');
+                    powerUpEl.className = 'power-up';
+                    powerUpEl.dataset.type = powerUp.type;
+                    powerUpEl.style.width = `${cellSize * 0.4}px`;
+                    powerUpEl.style.height = `${cellSize * 0.4}px`;
+                    
+                    // Style based on type
+                    switch (powerUp.type) {
+                        case 'speedBoost':
+                            powerUpEl.style.backgroundColor = '#fcbf49';
+                            powerUpEl.style.boxShadow = '0 0 10px #fcbf49';
+                            break;
+                        case 'extraLife':
+                            powerUpEl.style.backgroundColor = '#48cae4';
+                            powerUpEl.style.boxShadow = '0 0 10px #48cae4';
+                            break;
+                        case 'teleport':
+                            powerUpEl.style.backgroundColor = '#9d4edd';
+                            powerUpEl.style.boxShadow = '0 0 10px #9d4edd';
+                            break;
+                        case 'timeFreeze':
+                            powerUpEl.style.backgroundColor = '#f77f00';
+                            powerUpEl.style.boxShadow = '0 0 10px #f77f00';
+                            break;
+                    }
+                    
+                    const powerUpX = powerUp.x * cellSize + cellSize * 0.3;
+                    const powerUpY = powerUp.y * cellSize + cellSize * 0.3;
+                    powerUpEl.style.left = `${powerUpX}px`;
+                    powerUpEl.style.top = `${powerUpY}px`;
+                    
+                    dom.maze.appendChild(powerUpEl);
+                    gameState.powerUpElements.push({
+                        element: powerUpEl,
+                        x: powerUp.x,
+                        y: powerUp.y,
+                        type: powerUp.type,
+                        collected: false
+                    });
+                }
+            }
+            
+            // Create traps if they exist for this level
+            if (level.number >= 7 && gameState.levels[level.number-1] && gameState.levels[level.number-1].traps) {
+                gameState.trapElements = [];
+                const traps = gameState.levels[level.number-1].traps;
+                
+                for (const trap of traps) {
+                    const trapEl = document.createElement('div');
+                    trapEl.className = 'trap';
+                    trapEl.style.width = `${cellSize * 0.8}px`;
+                    trapEl.style.height = `${cellSize * 0.8}px`;
+                    trapEl.style.background = 'radial-gradient(circle, #d62828 30%, transparent 70%)';
+                    trapEl.style.left = `${trap.x * cellSize + cellSize * 0.1}px`;
+                    trapEl.style.top = `${trap.y * cellSize + cellSize * 0.1}px`;
+                    
+                    dom.maze.appendChild(trapEl);
+                    gameState.trapElements.push({
+                        element: trapEl,
+                        x: trap.x,
+                        y: trap.y
+                    });
+                }
+            }
+            
+            // Create teleporters if they exist for this level
+            if (level.number >= 5 && gameState.levels[level.number-1] && gameState.levels[level.number-1].teleporters) {
+                gameState.teleporterElements = [];
+                const teleporters = gameState.levels[level.number-1].teleporters;
+                
+                for (const teleporter of teleporters) {
+                    const teleporterEl = document.createElement('div');
+                    teleporterEl.className = 'teleporter';
+                    teleporterEl.style.width = `${cellSize * 0.6}px`;
+                    teleporterEl.style.height = `${cellSize * 0.6}px`;
+                    teleporterEl.style.background = 'radial-gradient(circle, #9d4edd 40%, transparent 70%)';
+                    teleporterEl.style.left = `${teleporter.x * cellSize + cellSize * 0.2}px`;
+                    teleporterEl.style.top = `${teleporter.y * cellSize + cellSize * 0.2}px`;
+                    teleporterEl.style.fontSize = `${cellSize * 0.2}px`;
+                    teleporterEl.textContent = teleporter.id % 2 === 0 ? 'A' : 'B';
+                    
+                    dom.maze.appendChild(teleporterEl);
+                    gameState.teleporterElements.push({
+                        element: teleporterEl,
+                        x: teleporter.x,
+                        y: teleporter.y,
+                        targetX: teleporter.targetX,
+                        targetY: teleporter.targetY
+                    });
+                }
+            }
+            
+            // Create moving obstacles if they exist for this level
+            if (level.number >= 8 && gameState.levels[level.number-1] && gameState.levels[level.number-1].obstacles) {
+                gameState.obstacleElements = [];
+                const obstacles = gameState.levels[level.number-1].obstacles;
+                
+                for (const obstacle of obstacles) {
+                    const obstacleEl = document.createElement('div');
+                    obstacleEl.className = 'moving-obstacle';
+                    obstacleEl.style.width = `${cellSize * 0.5}px`;
+                    obstacleEl.style.height = `${cellSize * 0.5}px`;
+                    obstacleEl.style.left = `${obstacle.x * cellSize + cellSize * 0.25}px`;
+                    obstacleEl.style.top = `${obstacle.y * cellSize + cellSize * 0.25}px`;
+                    
+                    dom.maze.appendChild(obstacleEl);
+                    gameState.obstacleElements.push({
+                        element: obstacleEl,
+                        x: obstacle.x,
+                        y: obstacle.y,
+                        dx: obstacle.dx,
+                        dy: obstacle.dy,
+                        speed: obstacle.speed,
+                        startTime: Date.now()
+                    });
+                }
+            }
+            
+            // Update minimap
+            updateMinimap(level, cellSize);
+        }
+
+        // Position the player in the maze
+        function positionPlayer(x, y, level, cellSize) {
+            // Calculate position within the cell
+            const offsetX = cellSize * 0.2;
+            const offsetY = cellSize * 0.2;
+            
+            const playerX = x * cellSize + offsetX;
+            const playerY = y * cellSize + offsetY;
+            
+            gameState.player.style.left = `${playerX}px`;
+            gameState.player.style.top = `${playerY}px`;
+        }
+
+        // Update the minimap
+        function updateMinimap(level, cellSize) {
+            // Clear previous minimap
+            dom.minimapContent.innerHTML = '';
+            
+            const minimapCellSize = Math.max(1, 100 / level.size);
+            
+            // Create minimap cells
+            for (let y = 0; y < level.size; y++) {
+                for (let x = 0; x < level.size; x++) {
+                    const cell = document.createElement('div');
+                    cell.style.position = 'absolute';
+                    cell.style.width = `${minimapCellSize}px`;
+                    cell.style.height = `${minimapCellSize}px`;
+                    cell.style.left = `${x * minimapCellSize}px`;
+                    cell.style.top = `${y * minimapCellSize}px`;
+                    cell.style.backgroundColor = '#1a1a2e';
+                    
+                    // Add minimal wall indicators
+                    const cellData = level.maze[y][x];
+                    if (cellData.walls.top) {
+                        const wall = document.createElement('div');
+                        wall.style.position = 'absolute';
+                        wall.style.left = '0';
+                        wall.style.top = '0';
+                        wall.style.width = '100%';
+                        wall.style.height = '1px';
+                        wall.style.backgroundColor = '#3a3a60';
+                        cell.appendChild(wall);
+                    }
+                    if (cellData.walls.right) {
+                        const wall = document.createElement('div');
+                        wall.style.position = 'absolute';
+                        wall.style.right = '0';
+                        wall.style.top = '0';
+                        wall.style.width = '1px';
+                        wall.style.height = '100%';
+                        wall.style.backgroundColor = '#3a3a60';
+                        cell.appendChild(wall);
+                    }
+                    if (cellData.walls.bottom) {
+                        const wall = document.createElement('div');
+                        wall.style.position = 'absolute';
+                        wall.style.left = '0';
+                        wall.style.bottom = '0';
+                        wall.style.width = '100%';
+                        wall.style.height = '1px';
+                        wall.style.backgroundColor = '#3a3a60';
+                        cell.appendChild(wall);
+                    }
+                    if (cellData.walls.left) {
+                        const wall = document.createElement('div');
+                        wall.style.position = 'absolute';
+                        wall.style.left = '0';
+                        wall.style.top = '0';
+                        wall.style.width = '1px';
+                        wall.style.height = '100%';
+                        wall.style.backgroundColor = '#3a3a60';
+                        cell.appendChild(wall);
+                    }
+                    
+                    dom.minimapContent.appendChild(cell);
+                }
+            }
+            
+            // Add player to minimap
+            const minimapPlayer = document.createElement('div');
+            minimapPlayer.className = 'minimap-player';
+            minimapPlayer.style.left = `${level.playerStart.x * minimapCellSize + minimapCellSize / 2}px`;
+            minimapPlayer.style.top = `${level.playerStart.y * minimapCellSize + minimapCellSize / 2}px`;
+            dom.minimapContent.appendChild(minimapPlayer);
+            
+            // Add goal to minimap
+            const minimapGoal = document.createElement('div');
+            minimapGoal.className = 'minimap-goal';
+            minimapGoal.style.left = `${level.goalPosition.x * minimapCellSize + minimapCellSize / 2}px`;
+            minimapGoal.style.top = `${level.goalPosition.y * minimapCellSize + minimapCellSize / 2}px`;
+            dom.minimapContent.appendChild(minimapGoal);
+            
+            // Add power-ups to minimap
+            if (level.number >= 4 && gameState.levels[level.number-1] && gameState.levels[level.number-1].powerUps) {
+                for (const powerUp of gameState.levels[level.number-1].powerUps) {
+                    const minimapPowerUp = document.createElement('div');
+                    minimapPowerUp.className = 'minimap-power-up';
+                    minimapPowerUp.style.left = `${powerUp.x * minimapCellSize + minimapCellSize / 2}px`;
+                    minimapPowerUp.style.top = `${powerUp.y * minimapCellSize + minimapCellSize / 2}px`;
+                    dom.minimapContent.appendChild(minimapPowerUp);
+                }
+            }
+            
+            // Add traps to minimap
+            if (level.number >= 7 && gameState.levels[level.number-1] && gameState.levels[level.number-1].traps) {
+                for (const trap of gameState.levels[level.number-1].traps) {
+                    const minimapTrap = document.createElement('div');
+                    minimapTrap.className = 'minimap-trap';
+                    minimapTrap.style.left = `${trap.x * minimapCellSize + minimapCellSize / 2}px`;
+                    minimapTrap.style.top = `${trap.y * minimapCellSize + minimapCellSize / 2}px`;
+                    dom.minimapContent.appendChild(minimapTrap);
+                }
+            }
+            
+            // Add teleporters to minimap
+            if (level.number >= 5 && gameState.levels[level.number-1] && gameState.levels[level.number-1].teleporters) {
+                for (const teleporter of gameState.levels[level.number-1].teleporters) {
+                    const minimapTeleporter = document.createElement('div');
+                    minimapTeleporter.className = 'minimap-teleporter';
+                    minimapTeleporter.style.left = `${teleporter.x * minimapCellSize + minimapCellSize / 2}px`;
+                    minimapTeleporter.style.top = `${teleporter.y * minimapCellSize + minimapCellSize / 2}px`;
+                    dom.minimapContent.appendChild(minimapTeleporter);
+                }
+            }
+        }
+
+        // Update minimap player position
+        function updateMinimapPlayer(x, y, level) {
+            const minimapCellSize = Math.max(1, 100 / level.size);
+            const minimapPlayer = dom.minimapContent.querySelector('.minimap-player');
+            if (minimapPlayer) {
+                minimapPlayer.style.left = `${x * minimapCellSize + minimapCellSize / 2}px`;
+                minimapPlayer.style.top = `${y * minimapCellSize + minimapCellSize / 2}px`;
+            }
+        }
+
+        // Check if a move is valid
+        function canMove(x, y, newX, newY, level) {
+            // Check boundaries
+            if (newX < 0 || newX >= level.size || newY < 0 || newY >= level.size) {
+                return false;
+            }
+            
+            // Get current and new cell data
+            const currentCell = level.maze[y][x];
+            const newCell = level.maze[newY][newX];
+            
+            // Check walls
+            if (x < newX && currentCell.walls.right) {
+                // Moving right - check right wall of current cell
+                // Check if it's a phantom wall (can pass through)
+                if (currentCell.phantomWalls && currentCell.phantomWalls.right) {
+                    return true;
+                }
+                return false;
+            }
+            
+            if (x > newX && currentCell.walls.left) {
+                // Moving left - check left wall of current cell
+                // Check if it's a phantom wall (can pass through)
+                if (currentCell.phantomWalls && currentCell.phantomWalls.left) {
+                    return true;
+                }
+                return false;
+            }
+            
+            if (y < newY && currentCell.walls.bottom) {
+                // Moving down - check bottom wall of current cell
+                // Check if it's a phantom wall (can pass through)
+                if (currentCell.phantomWalls && currentCell.phantomWalls.bottom) {
+                    return true;
+                }
+                return false;
+            }
+            
+            if (y > newY && currentCell.walls.top) {
+                // Moving up - check top wall of current cell
+                // Check if it's a phantom wall (can pass through)
+                if (currentCell.phantomWalls && currentCell.phantomWalls.top) {
+                    return true;
+                }
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Check for collisions with game elements
+        function checkCollisions(playerX, playerY, level) {
+            const cellSize = parseInt(gameState.player.style.width) * 1.67; // Reverse the calculation
+            
+            // Check for power-up collection
+            if (gameState.powerUpElements && level.number >= 4) {
+                for (let i = 0; i < gameState.powerUpElements.length; i++) {
+                    const powerUp = gameState.powerUpElements[i];
+                    if (!powerUp.collected && 
+                        Math.floor(playerX) === powerUp.x && 
+                        Math.floor(playerY) === powerUp.y) {
+                        
+                        // Collect power-up
+                        powerUp.collected = true;
+                        powerUp.element.style.opacity = '0';
+                        setTimeout(() => {
+                            if (powerUp.element.parentNode) {
+                                powerUp.element.parentNode.removeChild(powerUp.element);
+                            }
+                        }, 500);
+                        
+                        // Apply power-up effect
+                        applyPowerUp(powerUp.type);
+                        
+                        // Update score
+                        gameState.score += 50;
+                        updateStat(dom.score, gameState.score);
+                        
+                        // Check achievement for collecting power-ups
+                        checkPowerUpAchievement();
+                        
+                        // Show message
+                        showHint(`Collected ${formatPowerUpName(powerUp.type)}!`);
+                    }
+                }
+            }
+            
+            // Check for traps
+            if (gameState.trapElements && level.number >= 7) {
+                for (const trap of gameState.trapElements) {
+                    if (Math.floor(playerX) === trap.x && Math.floor(playerY) === trap.y) {
+                        // Trigger trap
+                        triggerTrap();
+                        return;
+                    }
+                }
+            }
+            
+            // Check for teleporters
+            if (gameState.teleporterElements && level.number >= 5) {
+                for (const teleporter of gameState.teleporterElements) {
+                    if (Math.floor(playerX) === teleporter.x && Math.floor(playerY) === teleporter.y) {
+                        // Teleport player
+                        teleportPlayer(teleporter.targetX, teleporter.targetY, level, cellSize);
+                        return;
+                    }
+                }
+            }
+            
+            // Check for moving obstacles
+            if (gameState.obstacleElements && level.number >= 8) {
+                for (const obstacle of gameState.obstacleElements) {
+                    // Calculate obstacle position based on time
+                    const elapsed = (Date.now() - obstacle.startTime) / 1000;
+                    const offsetX = Math.sin(elapsed * obstacle.speed) * cellSize * 0.2;
+                    const offsetY = Math.cos(elapsed * obstacle.speed) * cellSize * 0.2;
+                    
+                    const obstacleX = obstacle.x * cellSize + cellSize * 0.25 + offsetX;
+                    const obstacleY = obstacle.y * cellSize + cellSize * 0.25 + offsetY;
+                    
+                    const playerCenterX = parseInt(gameState.player.style.left) + parseInt(gameState.player.style.width) / 2;
+                    const playerCenterY = parseInt(gameState.player.style.top) + parseInt(gameState.player.style.height) / 2;
+                    
+                    const distance = Math.sqrt(
+                        Math.pow(playerCenterX - obstacleX, 2) + 
+                        Math.pow(playerCenterY - obstacleY, 2)
+                    );
+                    
+                    // If player is too close to obstacle
+                    if (distance < cellSize * 0.5) {
+                        // Trigger obstacle collision
+                        triggerObstacleCollision();
+                        return;
+                    }
+                }
+            }
+            
+            // Check for goal
+            if (Math.floor(playerX) === level.goalPosition.x && Math.floor(playerY) === level.goalPosition.y) {
+                completeLevel();
+            }
+        }
+
+        // Apply power-up effect
+        function applyPowerUp(type) {
+            gameState.powerUps[type]++;
+            
+            // Update UI
+            updateStat(dom[`${type}s`], gameState.powerUps[type]);
+            
+            switch (type) {
+                case 'speedBoost':
+                    // Temporarily increase movement speed
+                    gameState.movementSpeed = 100;
+                    showHint("Speed Boost! Movement faster for 5 seconds.");
+                    
+                    // Reset speed after 5 seconds
+                    setTimeout(() => {
+                        if (gameState.powerUps.speedBoost > 0) {
+                            gameState.movementSpeed = 200;
+                        }
+                    }, 5000);
+                    break;
+                    
+                case 'extraLife':
+                    gameState.lives++;
+                    updateStat(dom.lives, gameState.lives);
+                    showHint("Extra Life! You now have " + gameState.lives + " lives.");
+                    break;
+                    
+                case 'teleport':
+                    showHint("Teleport power-up collected! Press T to use.");
+                    break;
+                    
+                case 'timeFreeze':
+                    showHint("Time Freeze collected! Press F to freeze time for 3 seconds.");
+                    break;
+            }
+            
+            // Update score
+            gameState.score += 25;
+            updateStat(dom.score, gameState.score);
+        }
+
+        // Format power-up name for display
+        function formatPowerUpName(type) {
+            return type.split(/(?=[A-Z])/).map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+        }
+
+        // Trigger trap
+        function triggerTrap() {
+            gameState.lives--;
+            updateStat(dom.lives, gameState.lives);
+            
+            // Visual feedback
+            gameState.player.classList.add('shake');
+            setTimeout(() => {
+                gameState.player.classList.remove('shake');
+            }, 500);
+            
+            // Update score penalty
+            gameState.score = Math.max(0, gameState.score - 25);
+            updateStat(dom.score, gameState.score);
+            
+            showHint("You hit a trap! Lost a life.");
+            
+            // Check if game over
+            if (gameState.lives <= 0) {
+                gameOver();
+            }
+        }
+
+        // Trigger obstacle collision
+        function triggerObstacleCollision() {
+            gameState.lives--;
+            updateStat(dom.lives, gameState.lives);
+            
+            // Visual feedback
+            gameState.player.classList.add('shake');
+            setTimeout(() => {
+                gameState.player.classList.remove('shake');
+            }, 500);
+            
+            // Update score penalty
+            gameState.score = Math.max(0, gameState.score - 20);
+            updateStat(dom.score, gameState.score);
+            
+            showHint("Hit by moving obstacle! Lost a life.");
+            
+            // Check if game over
+            if (gameState.lives <= 0) {
+                gameOver();
+            }
+        }
+
+        // Teleport player to a location
+        function teleportPlayer(x, y, level, cellSize) {
+            // Check if player has teleport power-ups
+            if (gameState.powerUps.teleport <= 0) {
+                showHint("No teleport power-ups remaining!");
+                return false;
+            }
+            
+            // Use a teleport power-up
+            gameState.powerUps.teleport--;
+            updateStat(dom.teleports, gameState.powerUps.teleport);
+            
+            // Position player
+            positionPlayer(x, y, level, cellSize);
+            
+            showHint(`Used teleport! Moved to (${x}, ${y})`);
+            
+            // Check for collisions at new location
+            checkCollisions(x, y, level);
+            
+            return true;
+        }
+
+        // Manually trigger a teleport
+        function manualTeleport() {
+            if (gameState.powerUps.teleport <= 0) {
+                showHint("No teleport power-ups remaining!");
+                return;
+            }
+            
+            // Show overlay to select destination
+            showOverlay('Teleport', 'Click on the minimap to select your destination.', 'Select Destination');
+            dom.overlayBtn.onclick = function() {
+                // This will be handled by the minimap click event
+            };
+            
+            // Add click handler to minimap
+            dom.minimapContent.style.cursor = 'crosshair';
+            dom.minimapContent.onclick = function(e) {
+                const rect = dom.minimapContent.getBoundingClientRect();
+                const minimapCellSize = Math.max(1, 100 / gameState.levels[gameState.currentLevel-1].size);
+                const x = Math.floor((e.clientX - rect.left) / minimapCellSize);
+                const y = Math.floor((e.clientY - rect.top) / minimapCellSize);
+                
+                // Validate position
+                if (x >= 0 && x < gameState.levels[gameState.currentLevel-1].size && 
+                    y >= 0 && y < gameState.levels[gameState.currentLevel-1].size) {
+                    
+                    // Use teleport
+                    const success = teleportPlayer(
+                        x, 
+                        y, 
+                        gameState.levels[gameState.currentLevel-1], 
+                        parseInt(gameState.player.style.width) * 1.67
+                    );
+                    
+                    if (success) {
+                        hideOverlay();
+                    }
+                }
+                
+                dom.minimapContent.style.cursor = 'default';
+                dom.minimapContent.onclick = null;
+            };
+        }
+
+        // Freeze time (stop moving obstacles)
+        function freezeTime() {
+            if (gameState.powerUps.timeFreeze <= 0) {
+                showHint("No time freeze power-ups remaining!");
+                return;
+            }
+            
+            gameState.powerUps.timeFreeze--;
+            updateStat(dom.timeFreezes, gameState.powerUps.timeFreeze);
+            
+            showHint("Time frozen for 3 seconds!");
+            
+            // Hide all moving obstacles
+            if (gameState.obstacleElements) {
+                gameState.obstacleElements.forEach(obstacle => {
+                    obstacle.element.style.opacity = '0.3';
+                });
+            }
+            
+            // After 3 seconds, unfreeze time
+            setTimeout(() => {
+                if (gameState.obstacleElements) {
+                    gameState.obstacleElements.forEach(obstacle => {
+                        obstacle.element.style.opacity = '1';
+                    });
+                }
+                showHint("Time unfrozen!");
+            }, 3000);
+        }
+
+        // Complete the current level
+        function completeLevel() {
+            gameState.isLevelComplete = true;
+            gameState.isPlaying = false;
+            clearInterval(gameState.gameTimer);
+            
+            // Calculate stars based on performance
+            const level = gameState.levels[gameState.currentLevel-1];
+            let stars = 0;
+            
+            // Star for completing under move target
+            if (gameState.moves <= level.targetMoves) {
+                stars++;
+            }
+            
+            // Star for completing with all lives
+            if (gameState.lives >= 3) {
+                stars++;
+            }
+            
+            // Star for completing under half the time limit
+            if (level.timeLimit && gameState.time < level.timeLimit / 2) {
+                stars++;
+            }
+            
+            // Update level stars
+            level.stars = stars;
+            
+            // Update score based on performance
+            const timeBonus = Math.max(0, level.timeLimit - gameState.time) * 5;
+            const moveBonus = Math.max(0, level.targetMoves - gameState.moves) * 10;
+            const lifeBonus = gameState.lives * 25;
+            const starBonus = stars * 50;
+            
+            gameState.score += timeBonus + moveBonus + lifeBonus + starBonus;
+            updateStat(dom.score, gameState.score);
+            
+            // Show level complete overlay
+            let message = `Level ${gameState.currentLevel} completed!`;
+            if (stars === 3) {
+                message += " Perfect run! 🌟🌟🌟";
+            } else if (stars === 2) {
+                message += " Great job! 🌟🌟";
+            } else if (stars === 1) {
+                message += " Good job! 🌟";
+            } else {
+                message += " You made it!";
+            }
+            
+            showOverlay('Level Complete', message, 'Next Level');
+            dom.overlayBtn.onclick = nextLevel;
+            dom.nextBtn.disabled = false;
+            
+            // Update achievements
+            checkLevelAchievement(gameState.currentLevel);
+            if (gameState.currentLevel === 1) {
+                checkAchievement('level1');
+            }
+            if (gameState.currentLevel === 5) {
+                checkAchievement('level5');
+            }
+            if (gameState.currentLevel === 10) {
+                checkAchievement('level10');
+            }
+            if (gameState.lives >= 3) {
+                checkAchievement('threeLives');
+            }
+            if (gameState.time < 60) {
+                checkAchievement('beatClock');
+            }
+            
+            // Add confetti for celebration
+            createConfetti();
+            animateConfetti();
+        }
+
+        // Move to the next level
+        function nextLevel() {
+            if (gameState.currentLevel >= gameState.totalLevels) {
+                // Game completed
+                gameCompleted();
+                return;
+            }
+            
+            // Increment level
+            gameState.currentLevel++;
+            hideOverlay();
+            
+            // Generate and start next level
+            startLevel(gameState.currentLevel);
+        }
+
+        // Game completed (all levels finished)
+        function gameCompleted() {
+            gameState.isGameOver = true;
+            clearInterval(gameState.gameTimer);
+            
+            // Calculate final score
+            const perfectLevels = gameState.levels.filter(level => level.stars === 3).length;
+            const totalStars = gameState.levels.reduce((sum, level) => sum + level.stars, 0);
+            
+            const perfectBonus = perfectLevels * 100;
+            const starBonus = totalStars * 25;
+            const finalScore = gameState.score + perfectBonus + starBonus;
+            
+            updateStat(dom.score, finalScore);
+            
+            // Show completion overlay
+            let message = `Congratulations! You've completed all ${gameState.totalLevels} levels!`;
+            message += `<br>Total Stars: ${totalStars}/30`;
+            message += `<br>Perfect Levels: ${perfectLevels}/${gameState.totalLevels}`;
+            message += `<br><br>Final Score: ${finalScore}`;
+            
+            showOverlay('Congratulations!', message, 'Play Again');
+            dom.overlayTitle.className = 'congratulations';
+            dom.overlayBtn.onclick = resetGame;
+            
+            // Check final achievement
+            checkAchievement('level10');
+        }
+
+        // Game over
+        function gameOver() {
+            gameState.isGameOver = true;
+            gameState.isPlaying = false;
+            clearInterval(gameState.gameTimer);
+            
+            showOverlay('Game Over', 'You ran out of lives! Would you like to try again?', 'Try Again');
+            dom.overlayTitle.className = 'game-over';
+            dom.overlayBtn.onclick = resetGame;
+        }
+
+        // Reset the game
+        function resetGame() {
+            hideOverlay();
+            
+            // Reset game state
+            gameState.isPlaying = false;
+            gameState.isPaused = false;
+            gameState.isGameOver = false;
+            gameState.isLevelComplete = false;
+            gameState.currentLevel = 1;
+            gameState.moves = 0;
+            gameState.time = 0;
+            gameState.lives = 3;
+            gameState.score = 0;
+            
+            // Reset power-ups
+            gameState.powerUps = {
+                speedBoost: 0,
+                extraLife: 0,
+                teleport: 0,
+                timeFreeze: 0
+            };
+            
+            // Update UI
+            updateStat(dom.level, gameState.currentLevel);
+            updateStat(dom.moves, gameState.moves);
+            updateStat(dom.time, formatTime(gameState.time));
+            updateStat(dom.lives, gameState.lives);
+            updateStat(dom.score, gameState.score);
+            updateStat(dom.speedBoosts, gameState.powerUps.speedBoost);
+            updateStat(dom.extraLives, gameState.powerUps.extraLife);
+            updateStat(dom.teleports, gameState.powerUps.teleport);
+            updateStat(dom.timeFreezes, gameState.powerUps.timeFreeze);
+            
+            // Reset achievements
+            gameState.achievements.forEach(achievement => {
+                achievement.earned = false;
+            });
+            updateAchievementsDisplay();
+            
+            // Start first level
+            startLevel(1);
+        }
+
+        // Start a level
+        function startLevel(levelNum) {
+            // Generate level if not already generated
+            if (!gameState.levels[levelNum-1]) {
+                gameState.levels[levelNum-1] = generateLevel(levelNum);
+            }
+            
+            const level = gameState.levels[levelNum-1];
+            
+            // Update UI
+            updateStat(dom.level, levelNum);
+            dom.levelIndicator.textContent = `Level: ${levelNum}`;
+            
+            // Update difficulty indicator
+            dom.difficultyIndicator.textContent = `Difficulty: ${formatDifficulty(gameState.settings.difficulty)}`;
+            
+            // Render the maze
+            renderMaze(level);
+            
+            // Reset level stats
+            gameState.moves = 0;
+            gameState.time = 0;
+            updateStat(dom.moves, gameState.moves);
+            updateStat(dom.time, formatTime(gameState.time));
+            
+            // Update theme
+            updateTheme();
+            
+            // Show level start overlay
+            let message = `Level ${levelNum}`;
+            if (level.timeLimit) {
+                message += ` - You have ${level.timeLimit} seconds to complete!`;
+            }
+            
+            // Add level-specific hints
+            if (levelNum === 3) {
+                message += "<br>Psst... Some walls are illusions. Try moving through them!";
+            } else if (levelNum === 5) {
+                message += "<br>Teleporters can instantly move you across the maze!";
+            } else if (levelNum === 7) {
+                message += "<br>Watch out for traps! They'll cost you a life.";
+            } else if (levelNum === 8) {
+                message += "<br>Moving obstacles are now active. Avoid them or use power-ups!";
+            }
+            
+            showOverlay('Level Start', message, 'Start Level');
+            dom.overlayBtn.onclick = startGame;
+        }
+
+        // Start the game (after level start overlay)
+        function startGame() {
+            hideOverlay();
+            
+            gameState.isPlaying = true;
+            gameState.isPaused = false;
+            gameState.isLevelComplete = false;
+            
+            // Start timer
+            gameState.gameTimer = setInterval(() => {
+                if (gameState.isPlaying && !gameState.isPaused) {
+                    gameState.time++;
+                    updateStat(dom.time, formatTime(gameState.time));
+                    
+                    // Check time limit
+                    const level = gameState.levels[gameState.currentLevel-1];
+                    if (level.timeLimit && gameState.time >= level.timeLimit) {
+                        gameState.lives--;
+                        updateStat(dom.lives, gameState.lives);
+                        showHint("Time's up! Lost a life.");
+                        
+                        // Reset timer
+                        gameState.time = 0;
+                        updateStat(dom.time, formatTime(gameState.time));
+                        
+                        // Check if game over
+                        if (gameState.lives <= 0) {
+                            gameOver();
+                        }
+                    }
+                }
+            }, 1000);
+            
+            // Update button states
+            dom.pauseBtn.textContent = 'Pause';
+            dom.restartBtn.disabled = false;
+            dom.nextBtn.disabled = true;
+        }
+
+        // Pause the game
+        function togglePause() {
+            if (!gameState.isPlaying) return;
+            
+            gameState.isPaused = !gameState.isPaused;
+            dom.pauseBtn.textContent = gameState.isPaused ? 'Resume' : 'Pause';
+            
+            if (gameState.isPaused) {
+                showOverlay('Game Paused', 'Take a break! Press Resume to continue.', 'Resume');
+                dom.overlayTitle.className = 'level-complete';
+                dom.overlayBtn.onclick = function() {
+                    hideOverlay();
+                    gameState.isPaused = false;
+                    dom.pauseBtn.textContent = 'Pause';
+                };
+            } else {
+                hideOverlay();
+            }
+        }
+
+        // Update theme
+        function updateTheme() {
+            const gameArea = document.querySelector('.game-area');
+            gameArea.className = gameArea.className.replace(/maze-theme-\w+/g, '');
+            
+            switch (gameState.settings.theme) {
+                case 'light':
+                    gameArea.classList.add('maze-theme-light');
+                    break;
+                case 'cyber':
+                    gameArea.classList.add('maze-theme-cyber');
+                    break;
+                case 'dark':
+                default:
+                    gameArea.classList.add('maze-theme-dark');
+                    break;
+            }
+        }
+
+        // Format difficulty name
+        function formatDifficulty(difficulty) {
+            return difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+        }
+
+        // Check for achievements
+        function checkAchievement(id) {
+            const achievement = gameState.achievements.find(a => a.id === id);
+            if (achievement && !achievement.earned) {
+                achievement.earned = true;
+                showHint(`Achievement Unlocked: ${achievement.name}!`);
+                updateAchievementsDisplay();
+                
+                // Add bonus points
+                gameState.score += 100;
+                updateStat(dom.score, gameState.score);
+            }
+        }
+
+        // Check power-up achievement
+        function checkPowerUpAchievement() {
+            const totalPowerUps = Object.values(gameState.powerUps).reduce((a, b) => a + b, 0);
+            const achievement = gameState.achievements.find(a => a.id === 'fivePowerUps');
+            if (achievement && !achievement.earned && totalPowerUps >= 5) {
+                checkAchievement('fivePowerUps');
+            }
+        }
+
+        // Check level achievement
+        function checkLevelAchievement(levelNum) {
+            if (levelNum === 1) {
+                checkAchievement('level1');
+            } else if (levelNum === 5) {
+                checkAchievement('level5');
+            } else if (levelNum === 10) {
+                checkAchievement('level10');
+            }
+        }
+
+        // Update achievements display
+        function updateAchievementsDisplay() {
+            const list = document.getElementById('achievements-list');
+            const items = list.getElementsByClassName('achievement-item');
+            
+            for (let i = 0; i < items.length; i++) {
+                const achievement = gameState.achievements[i];
+                if (achievement.earned) {
+                    items[i].className = 'achievement-item achievement-earned';
+                } else {
+                    items[i].className = 'achievement-item achievement-pending';
+                }
+            }
+        }
+
+        // Show overlay
+        function showOverlay(title, message, buttonText) {
+            dom.overlayTitle.textContent = title;
+            dom.overlayTitle.className = 'level-complete';
+            dom.overlayMessage.innerHTML = message;
+            dom.overlayBtn.textContent = buttonText;
+            dom.gameOverlay.classList.add('visible');
+        }
+
+        // Hide overlay
+        function hideOverlay() {
+            dom.gameOverlay.classList.remove('visible');
+        }
+
+        // Handle keyboard input
+        function handleKeyDown(e) {
+            // Prevent default action for game controls
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 't', 'f', 'p'].includes(e.key.toLowerCase())) {
+                e.preventDefault();
+            }
+            
+            // Update input state
+            switch (e.key.toLowerCase()) {
+                case 'w':
+                    gameState.keys.w = true;
+                    break;
+                case 'a':
+                    gameState.keys.a = true;
+                    break;
+                case 's':
+                    gameState.keys.s = true;
+                    break;
+                case 'd':
+                    gameState.keys.d = true;
+                    break;
+                case 't':
+                    if (!gameState.isPaused && gameState.isPlaying) {
+                        manualTeleport();
+                    }
+                    break;
+                case 'f':
+                    if (!gameState.isPaused && gameState.isPlaying) {
+                        freezeTime();
+                    }
+                    break;
+                case 'p':
+                    if (gameState.isPlaying) {
+                        togglePause();
+                    }
+                    break;
+            }
+            
+            // Arrow keys
+            if (e.key === 'ArrowUp') {
+                gameState.keys.arrowUp = true;
+            } else if (e.key === 'ArrowLeft') {
+                gameState.keys.arrowLeft = true;
+            } else if (e.key === 'ArrowDown') {
+                gameState.keys.arrowDown = true;
+            } else if (e.key === 'ArrowRight') {
+                gameState.keys.arrowRight = true;
+            }
+        }
+
+        function handleKeyUp(e) {
+            // Update input state
+            switch (e.key.toLowerCase()) {
+                case 'w':
+                    gameState.keys.w = false;
+                    break;
+                case 'a':
+                    gameState.keys.a = false;
+                    break;
+                case 's':
+                    gameState.keys.s = false;
+                    break;
+                case 'd':
+                    gameState.keys.d = false;
+                    break;
+            }
+            
+            // Arrow keys
+            if (e.key === 'ArrowUp') {
+                gameState.keys.arrowUp = false;
+            } else if (e.key === 'ArrowLeft') {
+                gameState.keys.arrowLeft = false;
+            } else if (e.key === 'ArrowDown') {
+                gameState.keys.arrowDown = false;
+            } else if (e.key === 'ArrowRight') {
+                gameState.keys.arrowRight = false;
+            }
+        }
+
+        // Game loop
+        function gameLoop() {
+            if (!gameState.isPlaying || gameState.isPaused || gameState.isLevelComplete || gameState.isGameOver) {
+                requestAnimationFrame(gameLoop);
+                return;
+            }
+            
+            const now = Date.now();
+            if (now - gameState.lastMoveTime < gameState.movementSpeed) {
+                requestAnimationFrame(gameLoop);
+                return;
+            }
+            
+            const level = gameState.levels[gameState.currentLevel-1];
+            const cellSize = parseInt(gameState.player.style.width) * 1.67;
+            let playerX = parseInt(gameState.player.style.left) / cellSize;
+            let playerY = parseInt(gameState.player.style.top) / cellSize;
+            
+            // Convert to grid coordinates
+            playerX = Math.round(playerX / (cellSize / cellSize));
+            playerY = Math.round(playerY / (cellSize / cellSize));
+            
+            let moved = false;
+            
+            // Check for movement inputs (prioritize diagonal movement)
+            if ((gameState.keys.w || gameState.keys.arrowUp) && 
+                (gameState.keys.d || gameState.keys.arrowRight)) {
+                // Up-Right
+                if (canMove(playerX, playerY, playerX, playerY - 1, level) && 
+                    canMove(playerX, playerY, playerX + 1, playerY, level)) {
+                    playerY--;
+                    playerX++;
+                    moved = true;
+                } else if (canMove(playerX, playerY, playerX, playerY - 1, level)) {
+                    playerY--;
+                    moved = true;
+                } else if (canMove(playerX, playerY, playerX + 1, playerY, level)) {
+                    playerX++;
+                    moved = true;
+                }
+            } else if ((gameState.keys.w || gameState.keys.arrowUp) && 
+                       (gameState.keys.a || gameState.keys.arrowLeft)) {
+                // Up-Left
+                if (canMove(playerX, playerY, playerX, playerY - 1, level) && 
+                    canMove(playerX, playerY, playerX - 1, playerY, level)) {
+                    playerY--;
+                    playerX--;
+                    moved = true;
+                } else if (canMove(playerX, playerY, playerX, playerY - 1, level)) {
+                    playerY--;
+                    moved = true;
+                } else if (canMove(playerX, playerY, playerX - 1, playerY, level)) {
+                    playerX--;
+                    moved = true;
+                }
+            } else if ((gameState.keys.s || gameState.keys.arrowDown) && 
+                       (gameState.keys.d || gameState.keys.arrowRight)) {
+                // Down-Right
+                if (canMove(playerX, playerY, playerX, playerY + 1, level) && 
+                    canMove(playerX, playerY, playerX + 1, playerY, level)) {
+                    playerY++;
+                    playerX++;
+                    moved = true;
+                } else if (canMove(playerX, playerY, playerX, playerY + 1, level)) {
+                    playerY++;
+                    moved = true;
+                } else if (canMove(playerX, playerY, playerX + 1, playerY, level)) {
+                    playerX++;
+                    moved = true;
+                }
+            } else if ((gameState.keys.s || gameState.keys.arrowDown) && 
+                       (gameState.keys.a || gameState.keys.arrowLeft)) {
+                // Down-Left
+                if (canMove(playerX, playerY, playerX, playerY + 1, level) && 
+                    canMove(playerX, playerY, playerX - 1, playerY, level)) {
+                    playerY++;
+                    playerX--;
+                    moved = true;
+                } else if (canMove(playerX, playerY, playerX, playerY + 1, level)) {
+                    playerY++;
+                    moved = true;
+                } else if (canMove(playerX, playerY, playerX - 1, playerY, level)) {
+                    playerX--;
+                    moved = true;
+                }
+            } else {
+                // Cardinal directions
+                if (gameState.keys.w || gameState.keys.arrowUp) {
+                    if (canMove(playerX, playerY, playerX, playerY - 1, level)) {
+                        playerY--;
+                        moved = true;
+                    }
+                } else if (gameState.keys.s || gameState.keys.arrowDown) {
+                    if (canMove(playerX, playerY, playerX, playerY + 1, level)) {
+                        playerY++;
+                        moved = true;
+                    }
+                } else if (gameState.keys.a || gameState.keys.arrowLeft) {
+                    if (canMove(playerX, playerY, playerX - 1, playerY, level)) {
+                        playerX--;
+                        moved = true;
+                    }
+                } else if (gameState.keys.d || gameState.keys.arrowRight) {
+                    if (canMove(playerX, playerY, playerX + 1, playerY, level)) {
+                        playerX++;
+                        moved = true;
+                    }
+                }
+            }
+            
+            if (moved) {
+                // Update player position
+                positionPlayer(playerX, playerY, level, cellSize);
+                
+                // Update minimap
+                updateMinimapPlayer(playerX, playerY, level);
+                
+                // Increment moves
+                gameState.moves++;
+                updateStat(dom.moves, gameState.moves);
+                
+                // Check for collisions
+                checkCollisions(playerX, playerY, level);
+                
+                // Update last move time
+                gameState.lastMoveTime = now;
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Initialize the game
+        function init() {
+            // Set up event listeners
+            dom.startBtn.addEventListener('click', () => {
+                if (!gameState.isPlaying) {
+                    resetGame();
+                }
+            });
+            
+            dom.restartBtn.addEventListener('click', () => {
+                if (gameState.isPlaying || gameState.isPaused) {
+                    startLevel(gameState.currentLevel);
+                }
+            });
+            
+            dom.nextBtn.addEventListener('click', nextLevel);
+            
+            dom.pauseBtn.addEventListener('click', () => {
+                if (gameState.isPlaying) {
+                    togglePause();
+                }
+            });
+            
+            dom.hintBtn.addEventListener('click', () => {
+                const hint = gameState.hints[gameState.currentHintIndex];
+                showHint(hint);
+                gameState.currentHintIndex = (gameState.currentHintIndex + 1) % gameState.hints.length;
+            });
+            
+            // Settings event listeners
+            dom.mazeSize.addEventListener('input', () => {
+                const value = dom.mazeSize.value;
+                dom.mazeSizeValue.textContent = `${value}x${value}`;
+                gameState.settings.mazeSize = parseInt(value);
+            });
+            
+            dom.difficulty.addEventListener('change', () => {
+                gameState.settings.difficulty = dom.difficulty.value;
+            });
+            
+            dom.theme.addEventListener('change', () => {
+                gameState.settings.theme = dom.theme.value;
+                updateTheme();
+            });
+            
+            // Keyboard event listeners
+            window.addEventListener('keydown', handleKeyDown);
+            window.addEventListener('keyup', handleKeyUp);
+            
+            // Start the game loop
+            requestAnimationFrame(gameLoop);
+            
+            // Show initial overlay
+            showOverlay('Welcome to Tricky Maze Challenge', 
+                'Navigate through 10 increasingly difficult levels. ' +
+                'Collect power-ups, avoid traps, and reach the goal to win!', 
+                'Start Game');
+            dom.overlayBtn.onclick = () => {
+                hideOverlay();
+                resetGame();
+            };
+            
+            // Update achievements display
+            updateAchievementsDisplay();
+        }
+
+        // Start the initialization when the page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
